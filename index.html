@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHOURI MANAGEMENT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#18243b}
+button,input,select{font:inherit}
+.sidebar{position:fixed;right:0;top:0;bottom:0;width:245px;background:#111b34;color:white;padding:22px 14px;overflow:auto;z-index:5}
+.brand{font-size:17px;font-weight:bold;padding:12px 8px 25px;border-bottom:1px solid #ffffff22}
+.brand small{display:block;color:#8294bd;font-size:10px;margin-top:7px}
+.label{font-size:10px;color:#8190b0;margin:24px 10px 9px}
+nav button{display:block;width:100%;padding:13px;border:0;border-radius:8px;background:none;color:#cbd3e5;text-align:right;margin:3px 0;cursor:pointer}
+nav button:hover,nav button.active{background:#3157d5;color:white}
+main{margin-right:245px;padding:25px;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;background:white;padding:17px 22px;border-radius:12px;margin-bottom:23px}
+header h1{font-size:21px;margin:0 0 6px}
+header p{font-size:11px;color:#8290a5;margin:0}
+.avatar{background:#e7edff;color:#3157d5;padding:12px;border-radius:50%;font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card,.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 15px #00000008;margin-bottom:17px}
+.card p{font-size:12px;color:#8290a5}
+.card h2{font-size:22px;color:#3157d5}
+.panel h2{font-size:16px}
+.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}
+input,select{padding:11px;border:1px solid #e2e6ef;border-radius:8px;outline:none;background:white}
+input:focus,select:focus{border-color:#3157d5}
+button.add{background:#3157d5;color:white;padding:11px 16px;border:0;border-radius:8px;cursor:pointer}
+button.delete{background:#fff0f0;color:#d44;border:0;padding:7px;border-radius:6px;cursor:pointer}
+button.edit{background:#edf1ff;color:#3157d5;border:0;padding:7px;border-radius:6px;cursor:pointer}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px;font-size:12px}
+th,td{padding:13px;border-bottom:1px solid #edf0f5;text-align:right}
+th{color:#8290a5;background:#fafbfe}
+.empty{text-align:center;color:#8995a8;padding:25px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal.show{display:flex}
+.modal-box{background:white;padding:23px;border-radius:14px;width:450px;max-width:100%}
+.modal-box h2{font-size:17px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields input,.fields select{width:100%;min-width:0}
+.modal-actions{display:flex;gap:9px;margin-top:17px}
+.secondary{background:#eee;border:0;padding:11px 15px;border-radius:8px}
+.tag{background:#e7f8ef;color:#15966b;padding:5px 9px;border-radius:20px}
+#search{width:220px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+.sidebar{position:relative;width:100%;height:auto;padding:12px}
+.brand{padding:10px}
+nav{display:flex;flex-wrap:wrap}
+nav button{width:auto;padding:10px}
+.label{display:none}
+main{margin:0;padding:12px}
+header{padding:13px}
+header h1{font-size:17px}
+.cards{gap:8px}
+.card{padding:13px}
+.card h2{font-size:17px}
+.fields{grid-template-columns:1fr}
+#search{width:100%}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+<div class="brand">KHOURI MANAGEMENT<small>BUSINESS ERP SYSTEM</small></div>
+<div class="label">MAIN MENU</div>
+<nav>
+<button class="active" onclick="page('dashboard',this)">▦ لوحة التحكم</button>
+<button onclick="page('employees',this)">♙ الموظفون</button>
+<button onclick="page('clients',this)">♧ العملاء</button>
+<button onclick="page('products',this)">▣ المنتجات والمخزون</button>
+<button onclick="page('sales',this)">↗ المبيعات</button>
+<button onclick="page('purchases',this)">↙ المشتريات</button>
+<button onclick="page('invoices',this)">▤ الفواتير</button>
+<button onclick="page('finances',this)">◈ المالية</button>
+<button onclick="page('reports',this)">▥ التقارير</button>
+<button onclick="page('settings',this)">⚙ الإعدادات</button>
+</nav>
+</aside>
+
+<main>
+<header>
+<div><h1 id="title">لوحة التحكم</h1><p>مرحباً بك في نظام إدارة شركتك</p></div>
+<div class="avatar">K</div>
+</header>
+<div id="content"></div>
+</main>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h2 id="modalTitle">إضافة جديد</h2>
+<form id="form">
+<div class="fields" id="fields"></div>
+<div class="modal-actions">
+<button class="add" type="submit">حفظ البيانات</button>
+<button class="secondary" type="button" onclick="closeModal()">إلغاء</button>
+</div>
+</form>
+</div>
+</div>
+
+<script>
+const configs={
+employees:{title:"الموظفون",fields:[["name","الاسم"],["role","المنصب"],["phone","الهاتف"],["salary","الراتب","number"]]},
+clients:{title:"العملاء",fields:[["name","الاسم"],["phone","الهاتف"],["email","البريد الإلكتروني"],["company","الشركة"]]},
+products:{title:"المنتجات والمخزون",fields:[["name","اسم المنتج"],["code","رمز المنتج"],["quantity","الكمية","number"],["price","السعر","number"]]},
+sales:{title:"المبيعات",fields:[["name","المنتج"],["client","العميل"],["quantity","الكمية","number"],["amount","المبلغ","number"],["date","التاريخ","date"]]},
+purchases:{title:"المشتريات",fields:[["name","المنتج"],["supplier","المورد"],["quantity","الكمية","number"],["amount","المبلغ","number"],["date","التاريخ","date"]]},
+invoices:{title:"الفواتير",fields:[["number","رقم الفاتورة"],["client","العميل"],["amount","المبلغ","number"],["date","التاريخ","date"]]},
+finances:{title:"المالية",fields:[["description","الوصف"],["type","النوع","select"],["amount","المبلغ","number"],["date","التاريخ","date"]]}
+};
+
+let db={};
+const key="khouri_management_data";
+try{db=JSON.parse(localStorage.getItem(key))||{}}catch(e){db={}}
+Object.keys(configs).forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+function save(){localStorage.setItem(key,JSON.stringify(db))}
+function money(v){return Number(v||0).toLocaleString("fr-FR")+" دج"}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let current="dashboard",editing=null;
+
+function page(p,btn){
+current=p;
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+render();
+}
+
+function dashboard(){
+let total=db.sales.reduce((s,x)=>s+Number(x.amount||0),0);
+let expenses=db.purchases.reduce((s,x)=>s+Number(x.amount||0),0);
+let low=db.products.filter(x=>Number(x.quantity)<5).length;
+document.getElementById("content").innerHTML=`
+<div class="cards">
+<div class="card"><p>إجمالي المبيعات</p><h2>${money(total)}</h2></div>
+<div class="card"><p>العملاء</p><h2>${db.clients.length}</h2></div>
+<div class="card"><p>الموظفون</p><h2>${db.employees.length}</h2></div>
+<div class="card"><p>مخزون منخفض</p><h2>${low}</h2></div>
+</div>
+<div class="panel">
+<h2>مرحباً بك في KHOURI MANAGEMENT</h2>
+<p>نظامك الخاص لإدارة الشركة والمبيعات والمخزون والموظفين.</p>
+</div>
+<div class="panel">
+<h2>ملخص الشركة</h2>
+<p>المبيعات: ${money(total)}</p>
+<p>المشتريات: ${money(expenses)}</p>
+<p>صافي الفرق: ${money(total-expenses)}</p>
+</div>`;
+}
+
+function render(){
+let title=document.getElementById("title");
+if(current==="dashboard"){title.textContent="لوحة التحكم";dashboard();return}
+if(current==="reports"){title.textContent="التقارير";reports();return}
+if(current==="settings"){title.textContent="الإعدادات";settings();return}
+let c=configs[current];
+title.textContent=c.title;
+document.getElementById("content").innerHTML=`
+<div class="panel">
+<div class="toolbar">
+<input id="search" placeholder="ابحث..." oninput="filterRows()">
+<button class="add" onclick="openModal()">+ إضافة جديد</button>
+</div>
+<div id="table"></div>
+</div>`;
+drawTable(db[current]);
+}
+
+function drawTable(rows){
+let c=configs[current];
+let area=document.getElementById("table");
+if(!area)return;
+if(!rows.length){area.innerHTML='<div class="empty">لا توجد بيانات بعد. أضف أول سجل.</div>';return}
+area.innerHTML=`<div class="table-wrap"><table><thead><tr>${c.fields.map(f=>`<th>${f[1]}</th>`).join("")}<th>الإجراءات</th></tr></thead><tbody>
+${rows.map(r=>`<tr>${c.fields.map(f=>`<td>${f[0]==="amount"||f[0]==="price"||f[0]==="salary"?money(r[f[0]]):safe(r[f[0]]||"-")}</td>`).join("")}
+<td><button class="edit" onclick="editRow(${r.id})">تعديل</button> <button class="delete" onclick="removeRow(${r.id})">حذف</button></td></tr>`).join("")}
+</tbody></table></div>`;
+}
+
+function filterRows(){
+let q=document.getElementById("search").value.toLowerCase();
+drawTable(db[current].filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q))));
+}
+
+function openModal(item=null){
+editing=item?item.id:null;
+let c=configs[current];
+document.getElementById("modalTitle").textContent=item?"تعديل البيانات":"إضافة "+c.title;
+document.getElementById("fields").innerHTML=c.fields.map(f=>{
+let val=item?item[f[0]]||"":"";
+let input=f[2]==="select"
+?`<select name="${f[0]}"><option>مدخول</option><option>مصروف</option></select>`
+:`<input name="${f[0]}" type="${f[2]||"text"}" placeholder="${f[1]}" value="${safe(val)}" required>`;
+return input;
+}).join("");
+if(item&&current==="finances")document.querySelector('[name="type"]').value=item.type;
+document.getElementById("modal").classList.add("show");
+}
+
+function closeModal(){document.getElementById("modal").classList.remove("show");editing=null}
+
+document.getElementById("form").onsubmit=function(e){
+e.preventDefault();
+let data=Object.fromEntries(new FormData(this).entries());
+configs[current].fields.forEach(f=>{if(f[2]==="number")data[f[0]]=Number(data[f[0]]||0)});
+if(editing!==null){
+let i=db[current].findIndex(x=>x.id===editing);
+if(i>=0)db[current][i]={...db[current][i],...data};
+}else{
+data.id=Date.now();
+db[current].push(data);
+}
+save();closeModal();render();
+};
+
+function editRow(id){
+let item=db[current].find(x=>x.id===id);
+if(item)openModal(item);
+}
+
+function removeRow(id){
+if(!confirm("هل تريد حذف هذا السجل؟"))return;
+db[current]=db[current].filter(x=>x.id!==id);
+save();render();
+}
+
+function reports(){
+let total=db.sales.reduce((s,x)=>s+Number(x.amount||0),0);
+let buy=db.purchases.reduce((s,x)=>s+Number(x.amount||0),0);
+document.getElementById("content").innerHTML=`
+<div class="cards">
+<div class="card"><p>المبيعات</p><h2>${money(total)}</h2></div>
+<div class="card"><p>المشتريات</p><h2>${money(buy)}</h2></div>
+<div class="card"><p>الفرق</p><h2>${money(total-buy)}</h2></div>
+<div class="card"><p>عدد الفواتير</p><h2>${db.invoices.length}</h2></div>
+</div>
+<div class="panel"><h2>تقرير الشركة</h2><p>عدد الموظفين: ${db.employees.length}</p><p>عدد العملاء: ${db.clients.length}</p><p>عدد المنتجات: ${db.products.length}</p></div>`;
+}
+
+function settings(){
+document.getElementById("content").innerHTML=`
+<div class="panel">
+<h2>إعدادات النظام</h2>
+<p>KHOURI MANAGEMENT — الإصدار 1.0</p>
+<button class="add" onclick="backup()">تحميل نسخة احتياطية</button>
+<button class="edit" onclick="document.getElementById('restore').click()">استرجاع نسخة</button>
+<input id="restore" type="file" accept=".json" hidden onchange="restore(event)">
+</div>`;
+}
+
+function backup(){
+let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="khouri-management-backup.json";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function restore(e){
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let d=JSON.parse(reader.result);
+if(!d.employees||!d.clients||!d.products)throw Error();
+db=d;save();render();alert("تم استرجاع البيانات");
+}catch(err){alert("ملف غير صالح")}
+};
+reader.readAsText(e.target.files[0]);
+}
+
+render();
+</script>
+</body>
+</html>
